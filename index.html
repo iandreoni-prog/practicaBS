@@ -12,6 +12,76 @@
         const nom = formulari.elements["nom"].value;
         alert("Hola " + nom);
     }  
+    async function cridaSubmit2(event) {
+        event.preventDefault();
+
+        const dataNaixement = new Date(formulari.elements["datanaixement"].value);
+        const avui = new Date();
+
+        let edat = avui.getFullYear() - dataNaixement.getFullYear();
+
+        if (
+            avui.getMonth() < dataNaixement.getMonth() ||
+            (avui.getMonth() === dataNaixement.getMonth() && avui.getDate() < dataNaixement.getDate())
+        ) {
+            edat = edat - 1;
+        }
+
+        if (edat < 18) {
+            alert("Has de ser major d'edat per continuar.");
+            return;
+        }
+
+        const resposta = await fetch("http://localhost:8080/api/hola").catch(function(error) {
+            console.error(error);
+            alert("No s'ha pogut connectar amb el servei.");
+            return null;
+        });
+
+        if (!resposta) {
+            return;
+        }
+
+        if (!resposta.ok) {
+            console.error(resposta.status);
+            alert("No s'ha pogut connectar amb el servei.");
+            return;
+        }
+
+        const text = await resposta.text();
+        alert(text);
+    }
+    async function cridaSubmit3(event) {
+        event.preventDefault();
+
+        const formulari = document.getElementById("formulariPersona");
+        const dadesFormData = new FormData(formulari);
+        const dadesObjecte = Object.fromEntries(dadesFormData);
+
+        const resposta = await fetch("http://localhost:8080/api/persones", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dadesObjecte)
+        }).catch(function(error) {
+            console.error(error);
+            alert("No s'han pogut guardar les dades.");
+            return null;
+        });
+
+        if (!resposta) {
+            return;
+        }
+
+        if (!resposta.ok) {
+            console.error("Error HTTP:", resposta.status);
+            alert("No s'han pogut guardar les dades.");
+            return;
+        }
+
+        alert("Dades guardades correctament!");
+    }
     </script>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div class="container-fluid px-4">
@@ -151,7 +221,7 @@
     </div>
 
     <div class="col-md-7"> 
-        <form id="formulari" onsubmit="cridaSubmit1(event)">
+        <form id="formulari" onsubmit="cridaSubmit2(event)">
 
         <div class="mb-3">
             <label for="nom" class="form-label">Nom</label>
@@ -207,6 +277,30 @@
 
         <button type="submit" class="btn btn-primary">Enviar</button>
   </form> 
+
+<form id="formulariPersona" onsubmit="cridaSubmit3(event)">
+        <div class="mb-3">
+        <label for="nom_persona" class="form-label">Nom</label>
+        <input type="text" class="form-control" id="nom_persona" name="nom" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="cognoms_persona" class="form-label">Cognoms</label>
+        <input type="text" class="form-control" id="cognoms_persona" name="cognoms" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="correu_persona" class="form-label">Correu electrònic</label>
+        <input type="email" class="form-control" id="correu_persona" name="correu" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="edat_persona" class="form-label">Edat</label>
+        <input type="number" class="form-control" id="edat_persona" name="edat" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</form>
 
     <footer class="bg-dark text-white text-center p-3 mt-4">
         <p class="m-0">2026 IsaMón Viatges.</p>
